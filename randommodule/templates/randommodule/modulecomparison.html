@@ -1,0 +1,388 @@
+
+{% extends 'randommodule/base.html' %}
+{% load static %}
+
+{% block title %}Random vs Secrets | Comparison{% endblock %}
+
+{% block content %}
+
+<section class="comparison-hero">
+    <span class="eyebrow">CRYPTOGRAPHY LAB / 01</span>
+    <h1>Random vs Secrets</h1>
+    <p>
+        Both modules generate random values, but are they equally
+        suitable for security? Explore their differences in randomness,
+        predictability, and cryptographic security.
+    </p>
+</section>
+
+<!-- MODULE CARDS -->
+
+<section class="module-cards">
+
+    <div class="module-card random-card">
+        <div class="module-number">01 / PRNG</div>
+        <h2>random</h2>
+        <p class="module-description">
+            Pseudorandom Number Generator
+        </p>
+
+        <div class="module-status">NOT CRYPTOGRAPHICALLY SECURE</div>
+
+        <p>
+            Python's random module uses the Mersenne Twister algorithm.
+            It produces deterministic pseudorandom sequences based
+            on an internal state.
+        </p>
+
+        <div class="code-preview">
+            <code>import random</code>
+            <code>random.randint(1, 100)</code>
+        </div>
+    </div>
+
+    <div class="module-card secrets-card">
+        <div class="module-number">02 / CSPRNG</div>
+        <h2>secrets</h2>
+        <p class="module-description">
+            Cryptographically Secure Random Number Generator
+        </p>
+
+        <div class="module-status secure">CRYPTOGRAPHICALLY SECURE</div>
+
+        <p>
+            Python's secrets module uses the operating system's
+            secure randomness source to generate unpredictable
+            values suitable for security-sensitive applications.
+        </p>
+
+        <div class="code-preview">
+            <code>import secrets</code>
+            <code>secrets.randbelow(100)</code>
+        </div>
+    </div>
+
+</section>
+
+<!-- COMPARISON TABLE -->
+
+<section class="comparison-section">
+
+    <div class="section-heading">
+        <span>TECHNICAL ANALYSIS</span>
+        <h2>Side-by-side comparison</h2>
+        <p>Understanding how the two modules differ internally.</p>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>random</th>
+                    <th>secrets</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Generator type</td>
+                    <td>PRNG</td>
+                    <td>CSPRNG interface</td>
+                </tr>
+
+                <tr>
+                    <td>Algorithm / source</td>
+                    <td>Mersenne Twister</td>
+                    <td>Operating system CSPRNG</td>
+                </tr>
+
+                <tr>
+                    <td>Deterministic</td>
+                    <td>Yes</td>
+                    <td>Not predictably reproducible</td>
+                </tr>
+
+                <tr>
+                    <td>Seed support</td>
+                    <td>Yes</td>
+                    <td>No user-controlled seed</td>
+                </tr>
+
+                <tr>
+                    <td>Predictability</td>
+                    <td>State can be reconstructed</td>
+                    <td>Designed to resist prediction</td>
+                </tr>
+
+                <tr>
+                    <td>Cryptographic security</td>
+                    <td>No</td>
+                    <td>Yes</td>
+                </tr>
+
+                <tr>
+                    <td>Randomness source</td>
+                    <td>Algorithmic state</td>
+                    <td>Operating system entropy facilities</td>
+                </tr>
+
+                <tr>
+                    <td>Reproducibility</td>
+                    <td>Yes, using a seed</td>
+                    <td>Not intended for reproducibility</td>
+                </tr>
+
+                <tr>
+                    <td>Typical use</td>
+                    <td>Games, simulations, sampling</td>
+                    <td>Passwords, tokens, cryptographic keys</td>
+                </tr>
+
+                <tr>
+                    <td>Recommended for encryption keys</td>
+                    <td class="negative">NO</td>
+                    <td class="positive">YES</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<!-- RANDOMNESS EXPLANATION -->
+
+<section class="concept-section">
+
+    <div class="section-heading">
+        <span>01 / RANDOMNESS</span>
+        <h2>How do they generate random values?</h2>
+    </div>
+
+    <div class="concept-grid">
+
+        <div class="concept-box">
+            <h3>random — Deterministic generation</h3>
+
+            <p>
+                The random module uses the Mersenne Twister algorithm,
+                which maintains an internal state and updates it
+                mathematically to generate pseudorandom values.
+            </p>
+
+            <div class="code-preview">
+                <code>import random</code>
+                <code>random.seed(42)</code>
+                <code>print(random.randint(1, 100))</code>
+            </div>
+
+            <p class="explanation">
+                The same initial seed produces the same sequence
+                of pseudorandom values under the same conditions.
+            </p>
+        </div>
+
+        <div class="concept-box">
+            <h3>secrets — Secure randomness</h3>
+
+            <p>
+                The secrets module obtains randomness through the
+                operating system's cryptographically secure random
+                number generator.
+            </p>
+
+            <div class="code-preview">
+                <code>import secrets</code>
+                <code>print(secrets.randbelow(100))</code>
+            </div>
+
+            <p class="explanation">
+                Its output is designed to be computationally
+                unpredictable, even when an attacker observes
+                previously generated values.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- SECURITY EXPLANATION -->
+
+<section class="security-section">
+
+    <span class="eyebrow">02 / SECURITY ANALYSIS</span>
+    <h2>Why is random not secure for cryptography?</h2>
+
+    <p>
+        Mersenne Twister has a large internal state, but its output
+        is deterministic. If an attacker obtains enough information
+        about its output, the internal state can potentially be
+        reconstructed, allowing future outputs to be predicted.
+    </p>
+
+    <p>
+        This creates a serious vulnerability when random is used
+        for password reset tokens, authentication tokens, session
+        identifiers, or cryptographic keys.
+    </p>
+
+    <div class="security-warning">
+        <strong>Security warning</strong>
+        Never use Python's random module to generate cryptographic
+        keys, passwords, authentication tokens, or other security
+        sensitive values.
+    </div>
+
+    <h3>Why secrets is more secure</h3>
+
+    <p>
+        The secrets module relies on the operating system's secure
+        randomness facilities. These are designed to provide
+        unpredictable random values and protect against practical
+        prediction attacks.
+    </p>
+
+    <p>
+        This makes secrets appropriate for generating cryptographic
+        keys, secure tokens, and other security-sensitive values.
+    </p>
+
+</section>
+
+<!-- INTERACTIVE DEMONSTRATION -->
+
+<section class="demo-section">
+
+    <div class="section-heading">
+        <span>03 / PRACTICAL DEMONSTRATION</span>
+        <h2>See the difference yourself</h2>
+        <p>Generate values using both modules and compare their behavior.</p>
+    </div>
+
+    <div class="demo-grid">
+
+        <div class="demo-card">
+            <h3>random module</h3>
+            <p>Generate a reproducible sequence using a fixed seed.</p>
+
+            <label>Seed value</label>
+            <input type="number" id="random-seed" value="42">
+
+            <button type="button" onclick="generateRandom()">
+                Generate random values
+            </button>
+
+            <div class="output" id="random-output">
+                Results will appear here.
+            </div>
+        </div>
+
+        <div class="demo-card">
+            <h3>secrets module</h3>
+            <p>Generate unpredictable values using secure randomness.</p>
+
+            <label>Number of values</label>
+            <input type="number" id="secret-count" value="5" min="1" max="20">
+
+            <button type="button" onclick="generateSecrets()">
+                Generate secure values
+            </button>
+
+            <div class="output" id="secrets-output">
+                Results will appear here.
+            </div>
+        </div>
+
+    </div>
+
+    <div class="observation">
+        <h3>Observation</h3>
+        <p>
+            Click the random button multiple times using the same seed.
+            Notice that the sequence remains identical. Generate
+            secrets values repeatedly and observe that they are
+            not predictably reproducible.
+        </p>
+    </div>
+
+</section>
+
+<!-- CONCLUSION -->
+
+<section class="conclusion-section">
+    <span class="eyebrow">FINAL VERDICT</span>
+    <h2>Different purposes. Different security levels.</h2>
+
+    <div class="verdict-grid">
+        <div>
+            <h3>random</h3>
+            <p>
+                Best for simulations, games, statistical sampling,
+                and applications where reproducibility is useful.
+            </p>
+        </div>
+
+        <div>
+            <h3>secrets</h3>
+            <p>
+                Best for passwords, authentication tokens,
+                cryptographic keys, and security-sensitive operations.
+            </p>
+        </div>
+    </div>
+
+    <p class="final-statement">
+        Randomness is not just about generating different numbers.
+        In cryptography, unpredictability is what matters.
+    </p>
+</section>
+
+<script>
+
+async function generateRandom() {
+    const seed = document.getElementById("random-seed").value;
+    const output = document.getElementById("random-output");
+
+    output.innerText = "Generating...";
+
+    const response = await fetch("{% url 'generatevalues' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: new URLSearchParams({
+            module: "random",
+            seed: seed
+        })
+    });
+
+    const data = await response.json();
+    output.innerText = data.values.join("    ");
+}
+
+async function generateSecrets() {
+    const count = document.getElementById("secret-count").value;
+    const output = document.getElementById("secrets-output");
+
+    output.innerText = "Generating...";
+
+    const response = await fetch("{% url 'generatevalues' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: new URLSearchParams({
+            module: "secrets",
+            count: count
+        })
+    });
+
+    const data = await response.json();
+    output.innerText = data.values.join("    ");
+}
+
+</script>
+
+{% endblock %}

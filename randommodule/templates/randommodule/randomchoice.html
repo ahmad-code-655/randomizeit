@@ -1,0 +1,159 @@
+
+{% extends 'randommodule/base.html' %}
+{% load static %}
+
+{% block title %}Random Sample{% endblock %}
+
+
+{% block content %}
+<form action="{% url 'random_choice' %}">
+    {% csrf_token %}
+<div class="container">
+
+    <h1>Random Choice Generator</h1>
+
+    <!-- Number of selections -->
+    <section class="section">
+
+        <h2>1. Number of selections</h2>
+
+        <input type="number"
+               id="sampleSize"
+               min="1"
+               placeholder="How many elements to select?choice<total elements">
+
+    </section>
+
+
+    <!-- Input elements -->
+    <section class="section">
+
+        <h2>2. Add elements to your list</h2>
+
+        <div class="input-group">
+
+            <input type="text"
+                   id="elementInput"
+                   placeholder="Enter an element">
+
+            <button type="button" id="addBtn">
+                Add
+            </button>
+
+        </div>
+
+        <ul id="elementList"></ul>
+
+        <p id="listCount">Total elements: 0</p>
+
+    </section>
+
+
+    <!-- Selection -->
+    <section class="section">
+
+        <h2>3. Selected elements</h2>
+
+        <button type="button" id="selectBtn">
+            Generate Random Sample
+        </button>
+
+        <div id="result">
+            Your selected elements will appear here.
+        </div>
+
+    </section>
+
+</div>
+</form>
+<script>
+const elements = [];
+
+const elementInput = document.getElementById("elementInput");
+const addBtn = document.getElementById("addBtn");
+const elementList = document.getElementById("elementList");
+const listCount = document.getElementById("listCount");
+const selectBtn = document.getElementById("selectBtn");
+const result = document.getElementById("result");
+
+
+// Add an element to the list
+addBtn.addEventListener("click", function () {
+
+    const value = elementInput.value;
+
+    if (value.trim() === "") {
+        alert("Enter an element first.");
+        return;
+    }
+
+    elements.push(value);
+
+    const li = document.createElement("li");
+    li.innerText = value;
+
+    elementList.appendChild(li);
+
+    listCount.innerText = `Total elements: ${elements.length}`;
+
+    elementInput.value = "";
+    elementInput.focus();
+
+});
+
+
+// Generate random sample
+selectBtn.addEventListener("click", async function () {
+
+    const count = document.getElementById("sampleSize").value;
+
+ 
+    if (count > elements.length) {
+        alert("Selection count cannot exceed list size.");
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("sample_size", count);
+
+    elements.forEach(element => {
+        formData.append("elements", element);
+    });
+
+    const csrfToken = document.querySelector(
+        '[name=csrfmiddlewaretoken]'
+    ).value;
+
+    try {
+
+        const response = await fetch(
+            "{% url 'random_choice' %}",
+            {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrfToken
+                },
+                body: formData
+            }
+        );
+        console.log("hello")
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error);
+        }
+
+        result.innerText = data.selected;
+
+    }
+
+    catch (error) {
+        result.innerText = error.message;
+    }
+
+});
+</script>
+{% endblock %}
+

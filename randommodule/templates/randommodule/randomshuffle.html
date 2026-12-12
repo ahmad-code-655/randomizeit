@@ -1,0 +1,79 @@
+
+{% extends 'randommodule/base.html' %}
+{% load static %}
+
+{% block title %}Shuffle Cards{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>Card Shuffler</h1>
+
+    <h2 id="cardstatus">Original Cards</h2>
+
+    <div class="cards" id="originalCards">
+        {% for card in cards %}
+            <div class="card">{{ card }}</div>
+        {% endfor %}
+    </div>
+
+    <form id="shuffleForm">
+        {% csrf_token %}
+
+        <button type="submit">Shuffle Cards</button>
+    </form>
+
+
+</div>
+<script>
+    const form = document.getElementById("shuffleForm");
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const csrfToken = document.querySelector(
+        '[name=csrfmiddlewaretoken]'
+    ).value;
+
+    try {
+
+        const response = await fetch(window.location.href, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": csrfToken
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error);
+        }
+
+        const container = document.getElementById("originalCards");
+
+        container.innerHTML = "";
+        const status=document.getElementById("cardstatus");
+        status.innerText="Shuffled Cards";
+
+        data.cards.forEach(card => {
+
+            const div = document.createElement("div");
+
+            div.className = "card";
+            div.innerText = card;
+
+            container.appendChild(div);
+
+        });
+
+    } catch(error) {
+        console.error(error);
+    }
+
+});
+</script>
+{% endblock %}
+

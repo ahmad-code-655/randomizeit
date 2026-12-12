@@ -1,0 +1,136 @@
+
+{% extends "./base.html" %}
+
+
+
+{% block content %}
+
+<section class="random-hero">
+
+    <span class="eyebrow">PYTHON MODULE / 01</span>
+
+    <h1>The Random Module<span>.</span></h1>
+
+    <p class="random-intro">
+        Randomness is everywhere in computing. From simulations
+        to games, Python provides the random module to generate
+        pseudorandom numbers and make random selections.
+    </p>
+
+</section>
+
+
+<section class="algorithm-section">
+
+    <div class="algorithm-label">UNDER THE HOOD / 01</div>
+
+    <h2>How does it generate random numbers?</h2>
+
+    <p>
+        Python's random module uses the
+        <strong>Mersenne Twister</strong> algorithm to generate
+        pseudorandom numbers.
+    </p>
+
+    <p>
+        Unlike true randomness, pseudorandom numbers are
+        produced mathematically using an initial value called
+        a <strong>seed</strong>. The algorithm maintains an
+        internal state and transforms it to produce a sequence
+        of numbers that appears random.
+    </p>
+
+    <p>
+        The Mersenne Twister maintains a state of 624
+        32-bit integers. Through its state-transition and
+        tempering operations, it generates 32-bit outputs.
+        It has an extremely long period of
+        <strong>2<sup>19937</sup> - 1</strong> before its
+        sequence repeats.
+    </p>
+
+    <p>
+        However, its output is deterministic: the same
+        initial seed produces the same sequence. This makes
+        it useful for simulations and general programming,
+        but unsuitable for cryptographic key generation.
+    </p>
+
+    <div class="code-example">
+        <div class="code-heading">PYTHON EXAMPLE</div>
+        <pre><code>import random
+
+random.seed(10)
+
+print(random.random())
+print(random.randint(1, 100))</code></pre>
+    </div>
+
+    <div class="notice">
+        <strong>Security note:</strong>
+        The random module is not designed for security-sensitive
+        applications. Use Python's secrets module when generating
+        passwords, tokens, or cryptographic secrets.
+    </div>
+
+</section>
+
+
+<section class="random-tools">
+
+    <div class="tools-heading">
+        <span class="eyebrow">EXPLORE / 02</span>
+        <h2>What would you like to generate?</h2>
+        <p>
+            Explore the different operations available in
+            Python's random module.
+        </p>
+    </div>
+
+
+    <div class="random-links">
+
+        <a href="{% url 'random_integer' %}" class="random-link">
+            <span class="link-number">01</span>
+            <div class="link-description">
+                <h3>Generate a Random Integer</h3>
+                <p>Generate a random whole number within a specified range.</p>
+            </div>
+            <span class="link-arrow">↗</span>
+        </a>
+
+
+        <a href="/random/float/" class="random-link">
+            <span class="link-number">02</span>
+            <div class="link-description">
+                <h3>Generate a Random Float</h3>
+                <p>Generate a floating-point number between 0 and 1.</p>
+            </div>
+            <span class="link-arrow">↗</span>
+        </a>
+
+
+        <a href="/random/choice/" class="random-link">
+            <span class="link-number">03</span>
+            <div class="link-description">
+                <h3>Pick Random Elements from a List</h3>
+                <p>Select random elements from a given sequence.</p>
+            </div>
+            <span class="link-arrow">↗</span>
+        </a>
+
+
+        <a href="/random/shuffle/" class="random-link">
+            <span class="link-number">04</span>
+            <div class="link-description">
+                <h3>Shuffle a List</h3>
+                <p>Randomly rearrange the elements of a list.</p>
+            </div>
+            <span class="link-arrow">↗</span>
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

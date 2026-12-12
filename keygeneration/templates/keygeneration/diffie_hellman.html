@@ -1,0 +1,134 @@
+
+{% extends 'randommodule/base.html' %}
+{% load static %}
+
+{% block title %}Diffie-Hellman Key Exchange{% endblock %}
+
+{% block content %}
+
+<div class="dh-container">
+
+    <div class="dh-heading">
+        <h1>Diffie-Hellman</h1>
+        <p>Elliptic Curve Key Exchange & AES Key Generation</p>
+    </div>
+
+    <div class="dh-card">
+
+        <div class="dh-description">
+            <h2>Generate AES Keys</h2>
+            <p>
+                Generate independent private keys for Alice and Bob,
+                exchange public keys, and derive identical AES keys
+                using Diffie-Hellman.
+            </p>
+        </div>
+
+        <div class="key-field">
+            <label for="alice-key">Alice's AES Key</label>
+            <input
+                type="text"
+                id="alice-key"
+                placeholder="Alice's generated AES key"
+                readonly
+            >
+            <button type="button" class="copy-btn"
+                    onclick="copyKey('alice-key')">
+                Copy
+            </button>
+        </div>
+
+        <div class="key-field">
+            <label for="bob-key">Bob's AES Key</label>
+            <input
+                type="text"
+                id="bob-key"
+                placeholder="Bob's generated AES key"
+                readonly
+            >
+            <button type="button" class="copy-btn"
+                    onclick="copyKey('bob-key')">
+                Copy
+            </button>
+        </div>
+
+        <button id="generate-btn" onclick="generateKeys()">
+            Generate Keys
+        </button>
+
+        <p id="status"></p>
+
+        <div class="match-status" id="match-status">
+            Keys will be compared after generation.
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function generateKeys() {
+
+    const button = document.getElementById("generate-btn");
+    const status = document.getElementById("status");
+    const match = document.getElementById("match-status");
+
+    button.disabled = true;
+    button.textContent = "Generating...";
+    status.textContent = "Performing Diffie-Hellman key exchange...";
+    match.textContent = "Waiting for generated keys...";
+
+    try {
+
+        const response = await fetch("{% url 'keygeneration:diffie_hellman' %}", {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Key generation failed");
+        }
+
+        document.getElementById("alice-key").value = data.alice_key;
+        document.getElementById("bob-key").value = data.bob_key;
+
+        match.textContent = data.match
+            ? "✓ Alice and Bob have identical AES keys!"
+            : "✗ AES keys do not match!";
+
+        status.textContent = "Key generation completed successfully.";
+
+    } catch (error) {
+
+        status.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Generate Keys";
+
+    }
+}
+
+
+function copyKey(id) {
+
+    const input = document.getElementById(id);
+
+    if (!input.value) return;
+
+    navigator.clipboard.writeText(input.value);
+
+}
+
+</script>
+
+{% endblock %}

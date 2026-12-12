@@ -1,0 +1,250 @@
+
+{% extends 'randommodule/base.html' %}
+{% load static %}
+
+{% block title %}AES Encryption & Decryption{% endblock %}
+
+{% block content %}
+
+<div class="aes-container">
+
+    <div class="aes-header">
+        <h1>AES Encryption & Decryption</h1>
+        <p>Generate keys, encrypt plaintext and decrypt ciphertext using AES-GCM.</p>
+    </div>
+
+    <!-- KEY GENERATION -->
+
+    <section class="aes-section">
+
+        <h2>01. Key Generation</h2>
+
+        <form id="key-form">
+            {% csrf_token %}
+
+            <div class="aes-options">
+
+                <label>
+                    <input type="radio" name="key_size" value="128" checked>
+                    AES-128
+                </label>
+
+                <label>
+                    <input type="radio" name="key_size" value="192">
+                    AES-192
+                </label>
+
+                <label>
+                    <input type="radio" name="key_size" value="256">
+                    AES-256
+                </label>
+
+            </div>
+
+            <div class="aes-field">
+                <label>Generated Key (Hex)</label>
+                <input type="text" id="generated-key" readonly
+                       placeholder="Generated key will appear here">
+            </div>
+
+            <div class="aes-field">
+                <label>GCM Nonce (Hex)</label>
+                <input type="text" id="generated-nonce" readonly
+                       placeholder="Generated nonce will appear here">
+            </div>
+
+            <button type="submit">Generate Key & Nonce</button>
+
+        </form>
+
+    </section>
+
+
+    <!-- ENCRYPTION -->
+
+    <section class="aes-section">
+
+        <h2>02. Encryption</h2>
+
+        <form id="encrypt-form">
+            {% csrf_token %}
+
+            <div class="aes-field">
+                <label>Plaintext</label>
+                <textarea name="plaintext" placeholder="Enter plaintext..." required></textarea>
+            </div>
+
+            <div class="aes-field">
+                <label>Encryption Key (Hex)</label>
+                <input type="text" name="key" placeholder="Enter AES key" required>
+            </div>
+
+            <div class="aes-field">
+                <label>Nonce (Hex)</label>
+                <input type="text" name="nonce" placeholder="Enter GCM nonce" required>
+            </div>
+
+            <div class="aes-field">
+                <label>Ciphertext + Authentication Tag (Hex)</label>
+                <textarea id="cipher-output" readonly
+                          placeholder="Encrypted ciphertext will appear here"></textarea>
+            </div>
+
+            <button type="submit">Encrypt Plaintext</button>
+
+        </form>
+
+        <p id="encrypt-status" class="aes-status"></p>
+
+    </section>
+
+
+    <!-- DECRYPTION -->
+
+    <section class="aes-section">
+
+        <h2>03. Decryption</h2>
+
+        <form id="decrypt-form">
+            {% csrf_token %}
+
+            <div class="aes-field">
+                <label>Ciphertext + Authentication Tag (Hex)</label>
+                <textarea name="ciphertext" placeholder="Enter ciphertext..." required></textarea>
+            </div>
+
+            <div class="aes-field">
+                <label>Decryption Key (Hex)</label>
+                <input type="text" name="key" placeholder="Enter AES key" required>
+            </div>
+
+            <div class="aes-field">
+                <label>Nonce (Hex)</label>
+                <input type="text" name="nonce" placeholder="Enter GCM nonce" required>
+            </div>
+
+            <div class="aes-field">
+                <label>Decrypted Plaintext</label>
+                <textarea id="plaintext-output" readonly
+                          placeholder="Decrypted plaintext will appear here"></textarea>
+            </div>
+
+            <button type="submit">Decrypt Ciphertext</button>
+
+        </form>
+
+        <p id="decrypt-status" class="aes-status"></p>
+
+    </section>
+
+</div>
+
+
+<script>
+
+// KEY GENERATION
+
+document.getElementById("key-form").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const response = await fetch("{% url 'keygeneration:aes_keygeneration' %}", {
+        method: "POST",
+        body: new FormData(this)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        alert(data.error);
+        return;
+    }
+
+    document.getElementById("generated-key").value = data.key;
+    document.getElementById("generated-nonce").value = data.nonce;
+
+    // Automatically populate encryption inputs
+    document.querySelector('#encrypt-form [name="key"]').value = data.key;
+    document.querySelector('#encrypt-form [name="nonce"]').value = data.nonce;
+
+    // Also populate decryption inputs
+    document.querySelector('#decrypt-form [name="key"]').value = data.key;
+    document.querySelector('#decrypt-form [name="nonce"]').value = data.nonce;
+
+});
+
+
+// ENCRYPTION
+
+document.getElementById("encrypt-form").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const status = document.getElementById("encrypt-status");
+    status.textContent = "Encrypting...";
+
+    try {
+
+        const response = await fetch("{% url 'keygeneration:aes_encrypt' %}", {
+            method: "POST",
+            body: new FormData(this)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error);
+        }
+
+        document.getElementById("cipher-output").value = data.ciphertext;
+
+        // Automatically transfer ciphertext to decryption section
+        document.querySelector('#decrypt-form [name="ciphertext"]').value = data.ciphertext;
+
+        status.textContent = "Encryption successful!";
+
+    } catch(error) {
+        status.textContent = error.message;
+    }
+
+});
+
+
+// DECRYPTION
+
+document.getElementById("decrypt-form").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const status = document.getElementById("decrypt-status");
+    status.textContent = "Decrypting...";
+
+    try {
+
+        const response = await fetch("{% url 'keygeneration:aes_decrypt' %}", {
+            method: "POST",
+            body: new FormData(this)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error);
+        }
+
+        document.getElementById("plaintext-output").value = data.plaintext;
+
+        status.textContent = "Decryption and authentication successful!";
+
+    } catch(error) {
+
+        document.getElementById("plaintext-output").value = "";
+        status.textContent = error.message;
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,168 @@
+
+{% extends 'randommodule/base.html' %}
+{% load static %}
+
+{% block title %}RSA Cryptography{% endblock %}
+
+{% block content %}
+
+<div class="rsa-container">
+
+    <h1>RSA Cryptography</h1>
+    <p>Generate RSA keys, encrypt and decrypt messages.</p>
+
+
+    <!-- KEY GENERATION -->
+    <section class="rsa-section">
+
+        <h2>1. Key Generation</h2>
+
+        <label for="key-size">Key Size</label>
+        <select name="key-size" id="key-size">
+            <option value="2048">2048 bits</option>
+            <option value="3072">3072 bits</option>
+            <option value="4096">4096 bits</option>
+        </select>
+
+        <button type="button" id="generate-key">
+            Generate Keys
+        </button>
+
+        <label>Public Key</label>
+        <textarea id="public-key" readonly></textarea>
+
+        <label>Private Key</label>
+        <input style="height: 100px;" type="password" id="private-key" readonly>
+
+    </section>
+
+
+    <!-- ENCRYPTION -->
+    <section class="rsa-section">
+
+        <h2>2. Encryption</h2>
+
+        <label>Plaintext</label>
+        <textarea id="plaintext"
+                  placeholder="Enter your message..."></textarea>
+
+        <label>Public Key</label>
+        <textarea id="encrypt-public-key"
+                  placeholder="Paste public key..."></textarea>
+
+        <button type="button" id="encrypt-btn">
+            Encrypt Message
+        </button>
+
+        <label>Ciphertext (Base64)</label>
+        <textarea id="ciphertext" readonly></textarea>
+
+    </section>
+
+
+    <!-- DECRYPTION -->
+    <section class="rsa-section">
+
+        <h2>3. Decryption</h2>
+
+        <label>Ciphertext (Base64)</label>
+        <textarea id="decrypt-ciphertext"
+                  placeholder="Paste ciphertext..."></textarea>
+
+        <label>Private Key</label>
+        <input style="height: 100px;" type="password" id="decrypt-private-key"
+                  placeholder="Paste private key...">
+
+        <button type="button" id="decrypt-btn">
+            Decrypt Message
+        </button>
+
+        <label>Decrypted Plaintext</label>
+        <textarea id="decrypted-text" readonly></textarea>
+
+    </section>
+
+    <p id="rsa-message"></p>
+
+</div>
+
+
+<!-- MINIMAL JAVASCRIPT -->
+<script>
+
+const csrfToken = '{{ csrf_token }}';
+
+async function postData(url, data) {
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify( data)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok)
+        throw new Error(result.error);
+
+    return result;
+}
+
+
+// Generate Keys
+document.getElementById('generate-key').onclick = async () => {
+    try {
+        const result = await postData("{% url 'keygeneration:rsa_generate' %}", {
+            key_size: document.getElementById('key-size').value
+        });
+
+        document.getElementById('public-key').value = result.public_key;
+        document.getElementById('private-key').value = result.private_key;
+
+        document.getElementById('encrypt-public-key').value = result.public_key;
+        document.getElementById('decrypt-private-key').value = result.private_key;
+
+    } catch (error) {
+        alert(error.message);
+    }
+};
+
+
+// Encrypt
+document.getElementById('encrypt-btn').onclick = async () => {
+    try {
+        const result = await postData("{% url 'keygeneration:rsa_encrypt' %}", {
+            plaintext: document.getElementById('plaintext').value,
+            public_key: document.getElementById('encrypt-public-key').value
+        });
+
+        document.getElementById('ciphertext').value = result.ciphertext;
+        document.getElementById('decrypt-ciphertext').value = result.ciphertext;
+
+    } catch (error) {
+        alert(error.message);
+    }
+};
+
+
+// Decrypt
+document.getElementById('decrypt-btn').onclick = async () => {
+    try {
+        const result = await postData("{% url 'keygeneration:rsa_decrypt' %}", {
+            ciphertext: document.getElementById('decrypt-ciphertext').value,
+            private_key: document.getElementById('decrypt-private-key').value,
+            public_key: document.getElementById('encrypt-public-key').value
+
+        });
+
+        document.getElementById('decrypted-text').value = result.plaintext;
+
+    } catch (error) {
+        alert(error.message);
+    }
+};
+
+</script>
+{% endblock %}

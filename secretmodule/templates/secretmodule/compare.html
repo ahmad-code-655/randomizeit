@@ -1,0 +1,98 @@
+
+{% extends 'randommodule/base.html' %}
+{% load static %}
+
+{% block title %}Secure Comparison{% endblock %}
+
+{% block content %}
+
+<div class="compare-container">
+
+    <div class="compare-header">
+        <h1>Secure Comparison</h1>
+        <p>Compare two values using a timing-attack-resistant method.</p>
+    </div>
+
+    <form id="compare-form">
+        {% csrf_token %}
+
+        <div class="compare-input">
+            <label for="input-one">First Input</label>
+            <input
+                type="text"
+                id="input-one"
+                name="value1"
+                placeholder="Enter first value"
+                required
+            >
+        </div>
+
+        <div class="compare-input">
+            <label for="input-two">Second Input</label>
+            <input
+                type="text"
+                id="input-two"
+                name="value2"
+                placeholder="Enter second value"
+                required
+            >
+        </div>
+
+        <button type="submit" id="compare-btn">
+            Compare Values
+        </button>
+
+    </form>
+
+    <div id="compare-result">
+        Comparison result will appear here.
+    </div>
+
+</div>
+
+<script>
+
+const form = document.getElementById("compare-form");
+const result = document.getElementById("compare-result");
+
+form.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    result.textContent = "Comparing...";
+    result.className = "";
+
+    try {
+
+        const response = await fetch(
+            "{% url 'secretmodule:securelycompare' %}",
+            {
+                method: "POST",
+                body: new FormData(form)
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error);
+        }
+
+        result.textContent = data.message;
+        
+
+        result.className = data.match ? "match" : "no-match";
+      
+
+    } catch(error) {
+
+        result.textContent = error.message;
+        result.className = "no-match";
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

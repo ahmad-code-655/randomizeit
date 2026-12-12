@@ -1,0 +1,90 @@
+
+{% extends "./base.html" %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="quote">
+        <p>"Life is a meaningless string of random incidents"</p>
+        <span>— Orhan Pamuk</span>
+    </div>
+
+    <div class="hero-heading">
+        <span class="eyebrow">AN INTRODUCTION TO RANDOMNESS</span>
+        <h1>Randomness in Computing<span>.</span></h1>
+        <p>
+            Understanding randomness, unpredictability, and
+            their role in modern computing and cryptography.
+        </p>
+    </div>
+
+</section>
+
+<section class="explore">
+
+    <div class="section-heading">
+        <span>01 / EXPLORE</span>
+        <h2>Discover the concepts</h2>
+    </div>
+
+    <div class="explore-list">
+
+        <a href="{% url 'randommodule' %}" class="explore-item">
+            <span class="item-number">01</span>
+            <div class="item-content">
+                <h3>Random Number Generation</h3>
+                <p>Explore Python's random module and pseudorandom numbers.</p>
+            </div>
+            <span class="item-arrow">↗</span>
+        </a>
+
+        <a href="{% url 'secretmodule:secret_page' %}" class="explore-item">
+            <span class="item-number">02</span>
+            <div class="item-content">
+                <h3>Secrets Module</h3>
+                <p>Discover cryptographically secure random generation.</p>
+            </div>
+            <span class="item-arrow">↗</span>
+        </a>
+
+        <a href="#" class="explore-item">
+            <span class="item-number">03</span>
+            <div class="item-content">
+                <h3>Randomness Comparison</h3>
+                <p>Compare ordinary pseudorandomness with secure randomness.</p>
+            </div>
+            <span class="item-arrow">↗</span>
+        </a>
+
+        <a href="{% url 'keygeneration:keyspage' %}" class="explore-item">
+            <span class="item-number">04</span>
+            <div class="item-content">
+                <h3>Cryptographic Key Generation</h3>
+                <p>Generate keys for secure cryptographic applications.</p>
+            </div>
+            <span class="item-arrow">↗</span>
+        </a>
+
+        <a href="{% url 'randombitgenerator:analysis' %}" class="explore-item">
+            <span class="item-number">05</span>
+            <div class="item-content">
+                <h3>Statistical Analysis</h3>
+                <p>Examine random sequences through statistical testing.</p>
+            </div>
+            <span class="item-arrow">↗</span>
+        </a>
+        <a href="{% url 'randombitgenerator:nrbgdrbg' %}" class="explore-item">
+            <span class="item-number">05</span>
+            <div class="item-content">
+                <h3>Role of Deterministic and Non-Deterministic RNG</h3>
+                <p>How DRNG and NRNG are used in computing</p>
+            </div>
+            <span class="item-arrow">↗</span>
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

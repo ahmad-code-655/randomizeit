@@ -1,0 +1,65 @@
+
+{% extends 'randommodule/base.html' %}
+{% load static %}
+
+{% block title %}Key Generation{% endblock %}
+
+{% block content %}
+
+<div class="keygen-container">
+
+    <div class="keygen-header">
+        <h1>Cryptographic Key Generation</h1>
+        <p>
+            Explore cryptographic algorithms and generate keys
+            for secure communication and encryption.
+        </p>
+    </div>
+
+    <div class="algorithm-grid">
+
+        <a href="{% url 'keygeneration:aes' %}" class="algorithm-card">
+            <div class="algorithm-number">01</div>
+            <h2>Advanced Encryption Standard</h2>
+            <p>
+                Generate symmetric encryption keys using AES-128,
+                AES-192 and AES-256.
+            </p>
+            <span>Explore Algorithm →</span>
+        </a>
+
+        <a href="{% url 'keygeneration:diffie_hellman' %}" class="algorithm-card">
+            <div class="algorithm-number">02</div>
+            <h2>Diffie-Hellman Key Exchange</h2>
+            <p>
+                Establish a shared secret between two parties
+                over an insecure communication channel.
+            </p>
+            <span>Explore Algorithm →</span>
+        </a>
+
+        <a href="{% url 'keygeneration:ecdh' %}" class="algorithm-card">
+            <div class="algorithm-number">03</div>
+            <h2>Elliptic Curve Diffie-Hellman</h2>
+            <p>
+                Perform secure key exchange using elliptic
+                curve cryptography.
+            </p>
+            <span>Explore Algorithm →</span>
+        </a>
+
+        <a href="{% url 'keygeneration:rsa' %}" class="algorithm-card">
+            <div class="algorithm-number">04</div>
+            <h2>RSA</h2>
+            <p>
+                Generate public and private key pairs for
+                asymmetric encryption and digital signatures.
+            </p>
+            <span>Explore Algorithm →</span>
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,106 @@
+
+{% extends "./base.html" %}
+{% load static %}
+
+{% block title %}Random Float Generator{% endblock %}
+
+{% block content %}
+
+
+
+<div class="generator-container">
+
+    <div class="generator-header">
+        <p class="eyebrow">PYTHON RANDOM MODULE</p>
+        <h1>Random Float Generator</h1>
+        <p>Generate a pseudorandom float within your specified range.</p>
+    </div>
+
+    <form id="random-form" method="POST" action="{% url 'random_float' %}">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="seed">Seed</label>
+            <input type="number" id="seed" name="seed"
+                   placeholder="Enter a seed value">
+            <small>Optional: use the same seed to reproduce a sequence.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="min">Minimum Value</label>
+            <input type="number" id="min" name="min" value="1.00" required>
+        </div>
+
+        <div class="form-group">
+            <label for="max">Maximum Value</label>
+            <input type="number" id="max" name="max" value="100.00" required>
+        </div>
+
+        <div class="form-group">
+            <label for="answer">Generated Answer</label>
+            <input type="text" id="answer" placeholder="Your result will appear here" readonly>
+        </div>
+
+        <button type="submit" class="generate-btn" id="generate-btn">
+            Generate Number
+        </button>
+
+        <p id="error-message" class="error-message"></p>
+
+    </form>
+
+</div>
+
+<script>
+    const form = document.getElementById('random-form');
+    const answer = document.getElementById('answer');
+    const button = document.getElementById('generate-btn');
+    const errorMessage = document.getElementById('error-message');
+
+    form.addEventListener('submit', async function(event) {
+
+        // Stop the browser from submitting the form normally
+        event.preventDefault();
+
+        // Clear previous result and errors
+        answer.value = '';
+        errorMessage.textContent = '';
+
+        button.disabled = true;
+        button.textContent = 'Generating...';
+
+        try {
+            // Collect all form fields
+            const formData = new FormData(form);
+
+            // Send POST request to Django
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData
+            });
+
+            // Convert JSON response into JavaScript object
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Something went wrong.');
+            }
+
+            // Display generated number
+            answer.value = data.number;
+
+        } catch (error) {
+
+            errorMessage.textContent = error.message;
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = 'Generate Number';
+
+        }
+
+    });
+</script>
+
+{% endblock %}

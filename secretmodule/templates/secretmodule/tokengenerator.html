@@ -1,0 +1,133 @@
+
+{% extends 'randommodule/base.html' %}
+{% load static %}
+
+{% block title %}Key & Nonce Generator{% endblock %}
+
+{% block content %}
+
+<div class="crypto-container">
+
+    <div class="crypto-header">
+        <h1>Cryptographic Generator</h1>
+        <p>Generate cryptographic keys, tokens, IVs and nonces</p>
+    </div>
+
+    <form id="crypto-form">
+        {% csrf_token %}
+
+        <h3>Select Generation Type</h3>
+
+        <div class="crypto-options">
+
+            <label>
+                <input type="radio" name="type" value="16" checked>
+                AES-128
+            </label>
+
+            <label>
+                <input type="radio" name="type" value="24">
+                AES-192
+            </label>
+
+            <label>
+                <input type="radio" name="type" value="32">
+                AES-256
+            </label>
+
+            <label>
+                <input type="radio" name="type" value="32">
+                ANonce and SNonce
+            </label>
+
+            
+
+            <label>
+                <input type="radio" name="type" value="16">
+                MD5 IV
+            </label>
+            <label>
+                <input type="radio" name="type" value="urlsafe">
+                URL SAFE TOKEN
+            </label>
+
+        </div>
+
+        <div class="output-section">
+            <label for="crypto-result">Generated Value</label>
+
+            <input
+                type="text"
+                id="crypto-result"
+                placeholder="Your generated value will appear here"
+                readonly
+            >
+
+            <button type="button" id="copy-btn">
+                Copy
+            </button>
+        </div>
+
+        <button type="submit" class="generate-btn">
+            Generate
+        </button>
+
+    </form>
+
+    <p id="crypto-status">
+        Generated values are displayed in hexadecimal where applicable.
+    </p>
+
+</div>
+
+<script>
+const form = document.getElementById("crypto-form");
+const result = document.getElementById("crypto-result");
+const statusText = document.getElementById("crypto-status");
+
+form.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    result.value = "Generating...";
+
+    try {
+
+        const response = await fetch(
+            "{% url 'secretmodule:token_generator' %}",
+            {
+                method: "POST",
+                body: new FormData(form)
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error);
+        }
+
+        result.value = data.value;
+        statusText.textContent = data.description;
+
+    } catch (error) {
+
+        result.value = "";
+        statusText.textContent = error.message;
+
+    }
+
+});
+
+document.getElementById("copy-btn").addEventListener("click", async function() {
+
+    if (!result.value || result.value === "Generating...") return;
+
+    await navigator.clipboard.writeText(result.value);
+
+    statusText.textContent = "Copied to clipboard!";
+
+});
+</script>
+
+{% endblock %}

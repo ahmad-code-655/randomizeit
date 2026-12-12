@@ -1,0 +1,82 @@
+
+{% extends 'randommodule/base.html' %}
+{% load static %}
+
+{% block title %}ECDH Key Exchange{% endblock %}
+
+{% block content %}
+
+<div class="dh-container">
+    <h1>Elliptic Curve DH Key Exchange</h1>
+    <p class="description">
+        Generate a shared AES key using the Elliptic Curve Diffie-Hellman key exchange.
+    </p>
+
+    <div class="key-section">
+        <label for="alice_key">Alice's AES Key</label>
+        <input
+            type="text"
+            id="alice_key"
+            placeholder="Alice's generated key will appear here"
+            readonly
+        >
+
+        <label for="bob_key">Bob's AES Key</label>
+        <input
+            type="text"
+            id="bob_key"
+            placeholder="Bob's generated key will appear here"
+            readonly
+        >
+
+        <button type="button" id="generate_btn">
+            Generate Keys
+        </button>
+
+        <p id="status"></p>
+    </div>
+</div>
+
+
+<script>
+const generateButton = document.getElementById("generate_btn");
+
+generateButton.addEventListener("click", async function () {
+    const status = document.getElementById("status");
+
+    generateButton.disabled = true;
+    generateButton.textContent = "Generating...";
+    status.textContent = "";
+
+    try {
+        const response = await fetch("{% url 'keygeneration:ecdh' %}", {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+                "Content-Type": "application/json"
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Something went wrong.");
+        }
+
+        document.getElementById("alice_key").value = data.alice_key;
+        document.getElementById("bob_key").value = data.bob_key;
+
+        status.textContent = data.match
+            ? "Success! Both AES keys match."
+            : "Error! The generated keys do not match.";
+
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        generateButton.disabled = false;
+        generateButton.textContent = "Generate Keys";
+    }
+});
+</script>
+
+{% endblock %}

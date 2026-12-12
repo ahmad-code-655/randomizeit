@@ -1,0 +1,69 @@
+
+{% extends 'randommodule/base.html' %}
+{% load static %}
+
+{% block title %}OTP Generator{% endblock %}
+
+{% block content %}
+
+<div class="otp-container">
+
+    <h1>OTP Generator</h1>
+    <p>Generate a secure One-Time Password</p>
+
+    <form id="otp-form">
+
+        {% csrf_token %}
+
+        <div class="otp-options">
+            <label>
+                <input type="radio" name="length" value="4" checked>
+                4 Digits
+            </label>
+
+            <label>
+                <input type="radio" name="length" value="6">
+                6 Digits
+            </label>
+
+            <label>
+                <input type="radio" name="length" value="8">
+                8 Digits
+            </label>
+        </div>
+
+        <input
+            type="text"
+            id="otp-result"
+            placeholder="Your OTP will appear here"
+            readonly
+        >
+
+        <button type="submit">⟳ Generate OTP</button>
+
+    </form>
+
+    <p class="otp-footer">Your OTP is generated securely</p>
+
+</div>
+
+<script>
+document.getElementById("otp-form").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const formData = new FormData(this);
+
+    const response = await fetch("{% url 'secretmodule:otp_generator' %}", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await response.json();
+
+    document.getElementById("otp-result").value = data.otp;
+
+});
+</script>
+
+{% endblock %}

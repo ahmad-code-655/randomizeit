@@ -1,0 +1,70 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Randomizeit</title>
+
+     <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+
+    <link rel="stylesheet" href="{% static 'randommodule/base.css' %}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+
+            <a href="/" class="logo">Randomizeit</a>
+
+            <button class="menu-toggle"
+                    id="menu-toggle"
+                    aria-label="Toggle navigation"
+                    aria-expanded="false"
+                    aria-controls="nav-links">
+
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="nav-links" id="nav-links">
+                <a href="/">Home</a>
+                <a href="{% url 'randommodule' %}">Random</a>
+                <a href="{% url 'secretmodule:secret_page' %}">Secrets</a>
+                <a href="{% url 'modulecompare' %}">Comparison</a>
+                <a href="{% url 'keygeneration:keyspage' %}">Key Generation</a>
+                <a href="{% url 'randombitgenerator:analysis' %}">Statistical Analysis</a>
+                <a href="{% url 'randombitgenerator:nrbgdrbg' %}">NRBG & DRBG</a>
+            </div>
+
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        Copyright 2026 | Randomizeit
+        <br><br>
+        <br>Developed By:Ahmad Bahlool
+    </footer>
+
+    <script>
+        const menuToggle = document.getElementById("menu-toggle");
+        const navLinks = document.getElementById("nav-links");
+
+        menuToggle.addEventListener("click", function () {
+            const isOpen = navLinks.classList.toggle("active");
+
+            menuToggle.classList.toggle("open", isOpen);
+            menuToggle.setAttribute("aria-expanded", isOpen);
+        });
+    </script>
+
+</body>
+</html>
