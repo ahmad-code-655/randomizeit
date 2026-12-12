@@ -25,7 +25,7 @@ SECRET_KEY = "django-insecure-%(h)lpiuw%ksi^7y^@3_5d-x3=@v4jn8w$j06p-hiz+&d%s+-1
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['.streamlit.app', 'localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['onrender.app', 'localhost', '127.0.0.1']
 
 
 # Application definition
